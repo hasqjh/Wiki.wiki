@@ -15,7 +15,8 @@ cpu的vcore数=cpu个数*单cpu核数*HT(超线程 数)
 交换机要选好的
 ```
 
-/***hadoop参数调优****/
+hadoop参数调优
+
 ```
 1.dfs.block.size 块越大，元数据越少，但是影响分片时间
 2.mapred.local.dir
