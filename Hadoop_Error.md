@@ -326,3 +326,91 @@ Error: java.lang.OutOfMemoryError: Java heap space
 设置了jvm复用，即一个job内，多个task共享jvm，避免多次启动jvm，浪费资源和时间。提高运行效率，减少JOB执行的时间。
 
 ```
+
+4.Hadoop distcp错误（fork错误）
+
+```
+当前hadoop版本2.6.0，在使用distcp拷贝数据时，始终报错如下：
+Error: java.io.IOException: File copy failed: hftp://A:50070/user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418 --> webhdfs://B:50070/user/hive/warehouse/idmap.db/log/tt=2016091608/k1_.1473984000418
+        at org.apache.hadoop.tools.mapred.CopyMapper.copyFileWithRetry(CopyMapper.java:284)
+        at org.apache.hadoop.tools.mapred.CopyMapper.map(CopyMapper.java:252)
+        at org.apache.hadoop.tools.mapred.CopyMapper.map(CopyMapper.java:50)
+        at org.apache.hadoop.mapreduce.Mapper.run(Mapper.java:145)
+        at org.apache.hadoop.mapred.MapTask.runNewMapper(MapTask.java:787)
+        at org.apache.hadoop.mapred.MapTask.run(MapTask.java:341)
+        at org.apache.hadoop.mapred.YarnChild$2.run(YarnChild.java:163)
+        at java.security.AccessController.doPrivileged(Native Method)
+        at javax.security.auth.Subject.doAs(Subject.java:415)
+        at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1671)
+        at org.apache.hadoop.mapred.YarnChild.main(YarnChild.java:158)
+Caused by: java.io.IOException: Couldn't run retriable-command: Copying hftp://A:50070/user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418 to webhdfs://B:50070/user/hive/warehouse/idmap.db/log/tt=2016091608/k1_.1473984000418
+        at org.apache.hadoop.tools.util.RetriableCommand.execute(RetriableCommand.java:101)
+        at org.apache.hadoop.tools.mapred.CopyMapper.copyFileWithRetry(CopyMapper.java:280)
+        ... 10 more
+Caused by: java.io.IOException: Mismatch in length of source:hftp://A:50070/user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418 and target:webhdfs://B:50070/user/hive/warehouse/idmap.db/log/tt=2016091608/.distcp.tmp.attempt_1470826899353_60634_m_000000_0
+        at org.apache.hadoop.tools.mapred.RetriableFileCopyCommand.compareFileLengths(RetriableFileCopyCommand.java:194)
+        at org.apache.hadoop.tools.mapred.RetriableFileCopyCommand.doCopy(RetriableFileCopyCommand.java:127)
+        at org.apache.hadoop.tools.mapred.RetriableFileCopyCommand.doExecute(RetriableFileCopyCommand.java:100)
+        at org.apache.hadoop.tools.util.RetriableCommand.execute(RetriableCommand.java:87)
+        ... 11 more
+
+查看文件文件状态，如下：
+# sudo -u hdfs hdfs fsck -openforwrite /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418
+Connecting to namenode via http://A:50070
+FSCK started by hdfs (auth:SIMPLE) from /10.6.25.21 for path /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418 at Fri Dec 23 12:00:41 CST 2016
+/user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418 545955110 bytes, 5 block(s), OPENFORWRITE: Status: HEALTHY
+ Total size:    545955110 B
+ Total dirs:    0
+ Total files:   1
+ Total symlinks:                0
+ Total blocks (validated):      5 (avg. block size 109191022 B)
+ Minimally replicated blocks:   5 (100.0 %)
+ Over-replicated blocks:        0 (0.0 %)
+ Under-replicated blocks:       0 (0.0 %)
+ Mis-replicated blocks:         0 (0.0 %)
+ Default replication factor:    3
+ Average block replication:     3.0
+ Corrupt blocks:                0
+ Missing replicas:              0 (0.0 %)
+ Number of data-nodes:          58
+ Number of racks:               1
+FSCK ended at Fri Dec 23 12:00:41 CST 2016 in 1 milliseconds
+
+执行recoverLease操作，如下：
+# sudo -u flume hdfs debug recoverLease -path /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418
+recoverLease returned false.
+Giving up on recoverLease for /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418 after 1 try.
+[root@bd15-026 ~]# sudo -u hdfs hdfs dfs -ls /user/hive/warehouse/sdk.db/log/tt=2016091608/
+Found 3 items
+-rwxrwxr-x+  3 flume hive  654612572 2016-12-23 12:04 /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418
+-rw-r--r--   3 hdfs  hive  654612572 2016-12-23 11:57 /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418_new
+-rwxrwxr-x+  3 flume hive  656178310 2016-09-16 09:02 /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473985936422
+# sudo -u hdfs hdfs fsck -openforwrite /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418
+Connecting to namenode via http://bd15-001:50070
+FSCK started by hdfs (auth:SIMPLE) from /10.6.25.21 for path /user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418 at Fri Dec 23 12:04:42 CST 2016
+.Status: HEALTHY
+ Total size:    654612572 B
+ Total dirs:    0
+ Total files:   1
+ Total symlinks:                0
+ Total blocks (validated):      5 (avg. block size 130922514 B)
+ Minimally replicated blocks:   5 (100.0 %)
+ Over-replicated blocks:        0 (0.0 %)
+ Under-replicated blocks:       0 (0.0 %)
+ Mis-replicated blocks:         0 (0.0 %)
+ Default replication factor:    3
+ Average block replication:     3.0
+ Corrupt blocks:                0
+ Missing replicas:              0 (0.0 %)
+ Number of data-nodes:          58
+ Number of racks:               1
+FSCK ended at Fri Dec 23 12:04:42 CST 2016 in 0 milliseconds
+
+
+The filesystem under path '/user/hive/warehouse/sdk.db/log/tt=2016091608/k1_.1473984000418' is HEALTHY
+
+再次执行distcp，文件成功。
+由上知，在拷贝过程中，也发生了recoverLease的过程。
+
+
+```
