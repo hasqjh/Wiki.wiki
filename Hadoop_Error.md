@@ -1,15 +1,9 @@
 # This is Hadoop_Error
 
-1.
+1.Hadoop常见错误
 
 ```
  1、mapreduce报错：java.io.IOException: Split metadata size exceeded 10000000
-————————————
-
-mapreduce报错：java.io.IOException: Split metadata size exceeded 10000000.
-	* 
-
-
 Java代码  
 
 	1. Failure Info:Job initialization failed: java.io.IOException: Split metadata size exceeded 10000000.   
@@ -39,19 +33,14 @@ Java代码
 
 
 2、Hadoop Map Reduce 限制counter的默认数量120
-————————————
 
 最近用Hadoop统计将近一亿行的数据,由于每一行的列再加上Overall的统计 counter数量超过了120,故在Hadoop的运行过程中,抛出如下异常:
 
-[java] view plain copy print?
-
-	1. org.apache.hadoop.mapreduce.counters.LimitExceededException: Too many counters: 121 max=120  
+1. org.apache.hadoop.mapreduce.counters.LimitExceededException: Too many counters: 121 max=120  
 
 由于无法修改Hadoop的配置(因为很多人在用),解决这个异常,我尝试了如下方法进行解决:
 
 1. 在conf配置文件job-local.xml中增加修改Configuration的内容
-
-[html] view plain copy print?
 
 	1. <property>  
 	2.     <name>mapreduce.job.counters.limit</name>  
@@ -80,8 +69,6 @@ Java代码
 
 3. 在Hadoop的配置文件mapred-default.xml 如下内容, 详细见博客: http://blog.csdn.net/xin_jmail/article/details/24086919 , 但是前面说了因为很多项目在用Hadoop机群,不可能因为我的原因就修改整个Hadoop机群的配置
 
-[html] view plain copy print?
-
 	1. <property>  
 	2.           <name>mapreduce.job.counters.limit</name>  
 	3.           <value>120</value>  
@@ -91,22 +78,6 @@ Java代码
 结果: 伪失败
 
 
-
-4. 修改程序,或者减少counter(临时方法,最终满足不了需求), 或者讲mapper的结果放到文件中,然后reduce进行统计并读取文件，请查看我的另一篇博文《Hadoop Map Reduce的Counter数量超过默认值120的解决方案》
-结果: 可实现
-
-
-知识点:
-1. mapreduce.job.counters.max已经取代了mapreduce.job.counters.limit,但是考虑兼容性, 两者都可以用,代表的是一个数值
-2. 在job level是无法修改mapreduce.job.counters.limit(或mapreduce.job.counters.max)的值的,这应该是个BUG, hadoop的mail list有人提过,但Resolution状态是Won't Fix,原因是 I'm marking this JIRA as won't fix. We can consider re-opening.it if you propose a compelling use case
-详细见URL: http://markmail.org/message/gljicmpbklazzsb6 
-
-3、hadoop “util.NativeCodeLoader: Unable to load native-hadoop library for your platform”
-____________________
-
-
-hadoop “util.NativeCodeLoader: Unable to load native-hadoop library for your platform”
-发布时间:2015-01-07 11:18  作者:gewanbo  来源:  点击:12919次
 hadoop安装完以后，经常会提示一下警告：
 
 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... 
@@ -125,7 +96,6 @@ tar -x hadoop-native-64-2.4.0.tar -C  hadoop/lib/native/
 
 4、Hadoop，Error :null Task被 Kill的问题
 
-————————
 日志：
 Error: null
 17/01/10 12:33:01 INFO mapreduce.Job: Task Id : attempt_1478773514714_25425_m_002667_1, Status : FAILED
@@ -152,9 +122,6 @@ Error: null
         configuration.set("mapred.max.map.failures.percent","60");5|-
 
 5、
-——————————————
-
-
 版本信息： hadoop 2.3.0 hive 0.11.0
 1. Application Master 无法访问
 点击application mater 链接，出现 http 500 错误，java.lang.Connect.exception： 问题是由于设定web ui时，50030 端口对应的ip地址为0.0.0.0，导致application master 链接无法定位。
@@ -183,7 +150,6 @@ sbin/mr-jobhistory-daemon.sh start historyserver 相关链接:http://www.iteblog
 
 
 6、
-------------------------------------------------------------------
 HDFS-Could not obtain block
 Hadoop
  
@@ -304,8 +270,6 @@ yarn.nodemanager.vmem-pmem-ratio
   </property>
 其实他主要 就是个虚拟的 ， yarn 预计算他会使用多少内存 ，然后超出虚拟内存就报错，不过实际可能用不了那么多内存，如果用不了就不报oom 否则就oom。
       
-
-
 
 ```
 
