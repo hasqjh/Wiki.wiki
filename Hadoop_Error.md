@@ -1,4 +1,4 @@
-# This is Hadoop_Error
+# Hadoop常见错误
 
 1.Hadoop常见错误
 
