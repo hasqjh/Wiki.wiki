@@ -7,7 +7,7 @@ http://mirrors.cnnic.cn/apache/kylin/apache-kylin-1.5.4.1/apache-kylin-1.5.4.1-c
 下载CDH:
 本次下载cdh quickstart 5.8 vm 版本
 
-- 配置环境变量
+- 1、配置环境变量
 vi /etc/profile
 
 ```
@@ -22,7 +22,7 @@ export HADOOP_CMD=/opt/cloudera/parcels/CDH-5.8.2-1.cdh5.8.2.p0.3/lib/hadoop/bin
 source /etc/profile
 echo $KYLIN_HOME
 
-- 检查
+- 2、检查
 到安装目录下 kylin/bin下
 
 ```
@@ -31,16 +31,16 @@ su hdfs
 
 ```
 
-- 启动和停止
+- 3、启动和停止
 
 启动
 
 ```sudo ./kylin.sh start```
-- 停止
+- 4、停止
 ```sudo ./kylin.sh stop```
-- 查看日志
+- 5、查看日志
 ```tail -f kylin/logs/kylin.log```
-- web入口
+- 6、web入口
 ```
 http://xxx.xxx.xxx.xxx:7070/kylin/login
 用户名密码必须大写
