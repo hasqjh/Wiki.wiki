@@ -1,28 +1,3 @@
-## Hdfs Raise
-
-hdfs sitexml
-
-```
-    <property>
-        <name>dfs.datanode.handler.count</name>
-        <value>20</value>
-    </property>
-
-    <property>
-        <name>dfs.datanode.max.transfer.threads</name>
-        <value>8192</value>
-    </property>
-```
-- HBase调整复制hbase.replication设置为true，hbase.region.replica.replication.enabled设置为true。
-- handlder 调整hbase.master.handler.count调整为200，hbase.regionserver.handler.count调整为200，-
-- hbase.regionserver.metahandler.count调整为50。
-- ipc server callqueue调整hbase-site.xml，增加如下项：
-```
-<property>
- <name>hbase.ipc.server.max.callqueue.size</name>
- <value>5368709120</value>
-</property>
-```
 
 ## 参数优化
 
@@ -137,3 +112,26 @@ export HBASE_REGIONSERVER_OPTS="-Xms36g -Xmx36g -Xmn1g -XX:+UseParNewGC -XX:+Use
 - 3.dfs.datanode.handler.count：datanode节点RPC的处理线程数，默认为3，可以设置为30
 - 4.dfs.datanode.max.xcievers：datanode同时处理文件的上限，默认为256，可以设置为8192
 
+hdfs sitexml
+
+```
+    <property>
+        <name>dfs.datanode.handler.count</name>
+        <value>20</value>
+    </property>
+
+    <property>
+        <name>dfs.datanode.max.transfer.threads</name>
+        <value>8192</value>
+    </property>
+```
+- HBase调整复制hbase.replication设置为true，hbase.region.replica.replication.enabled设置为true。
+- handlder 调整hbase.master.handler.count调整为200，hbase.regionserver.handler.count调整为200，-
+- hbase.regionserver.metahandler.count调整为50。
+- ipc server callqueue调整hbase-site.xml，增加如下项：
+```
+<property>
+ <name>hbase.ipc.server.max.callqueue.size</name>
+ <value>5368709120</value>
+</property>
+```
