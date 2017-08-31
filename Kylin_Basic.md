@@ -1,12 +1,15 @@
 
 ## Kylin Envv
 环境安装：
+```
 CDH5.8.2 Kylin安装
 下载Kylin:
+https://archive.apache.org/dist/kylin/
+或
 http://mirrors.cnnic.cn/apache/kylin/apache-kylin-1.5.4.1/apache-kylin-1.5.4.1-cdh5.7-bin.tar.gz
 下载CDH:
 本次下载cdh quickstart 5.8 vm 版本
-
+```
 - 1、配置环境变量
 vi /etc/profile
 
