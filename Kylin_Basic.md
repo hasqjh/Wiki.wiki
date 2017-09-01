@@ -1,5 +1,5 @@
 
-## Kylin Envv
+## Kylin Env
 环境安装：
 CDH5.8.2 Kylin安装
 
