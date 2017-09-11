@@ -465,7 +465,7 @@ left outer join pm_info b
 on (a.ext_field7 = b.id)
 使用以上代码块需要耗时1.5小时。
 ```
-优化流程
+
 **第一次优化**
 考虑到pm_info表的id是bigint类型，trackinfo表的ext_field7是string类型，其关联时数据类型不一致，默认的hash操作会按bigint型的id进行分配，这样会导致所有string类型的ext_field7集中到一个reduce里面，因此，改为如下：
 ```
