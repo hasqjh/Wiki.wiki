@@ -28,10 +28,10 @@ vim kylin_hive_conf.xml
 ```
 需要在Kylin.properties 中添加 # If true, will send email notification;
 mail.enabled=true
-mail.host=mail.yoyi.tv
-mail.username=monit@yoyi.tv
-mail.password=yoyi123467890
-mail.sender=monit@yoyi.tv
+mail.host=zzzz
+mail.username=xxxx
+mail.password=yyyy
+mail.sender=xxxx
 然后，在cube setting里面设置它的 Notification Email List， Notification Events， Description
 ```
 
