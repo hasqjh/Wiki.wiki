@@ -23,3 +23,28 @@ vim kylin_hive_conf.xml
 ```
 
 
+3、Kylin的 send_mail问题
+
+```
+需要在Kylin.properties 中添加 # If true, will send email notification;
+mail.enabled=true
+mail.host=mail.yoyi.tv
+mail.username=monit@yoyi.tv
+mail.password=yoyi123467890
+mail.sender=monit@yoyi.tv
+然后，在cube setting里面设置它的 Notification Email List， Notification Events， Description
+```
+
+4、Kylin的 storage 删除 
+before:
+```
+$KYLIN_HOME/bin/kylin. sh storage cleanup [--delete true]
+```
+1.6：
+```
+显示要被删除的详细信息列表
+hbase org.apache.hadoop.util.RunJar ${KYLIN_HOME}/lib/kylin-job-1.6.0.jar org.apache.kylin.storage.hbase.util.StorageCleanupJob --delete false
+
+删除
+hbase org.apache.hadoop.util.RunJar ${KYLIN_HOME}/lib/kylin-job-1.6.0.jar org.apache.kylin.storage.hbase.util.StorageCleanupJob --delete true
+```
