@@ -304,24 +304,17 @@ mapred.output.compression.codec：最后结果的压缩编解码器的类名
 mapred.output.compression.type：最后结果的压缩类型
 
 ```
+
+
 ## Hive 数据倾斜
 
 ```
 1.hive数据倾斜有哪些原因造成的？
 2.数据倾斜可以修改哪些参数？
-
 3.有数据倾斜的时候进行负载均衡，可以通过哪个参数来设置？
-
-
- 
-
-
-
-
-
+```
 
 在做Shuffle阶段的优化过程中，遇到了数据倾斜的问题，造成了对一些情况下优化效果不明显。主要是因为在Job完成后的所得到的Counters是整个Job的总和，优化是基于这些Counters得出的平均值，而由于数据倾斜的原因造成map处理数据量的差异过大，使得这些平均值能代表的价值降低。Hive的执行是分阶段的，map处理数据量的差异取决于上一个stage的reduce输出，所以如何将数据均匀的分配到各个reduce中，就是解决数据倾斜的根本所在。规避错误来更好的运行比解决错误更高效。在查看了一些资料后，总结如下。
-
 
 
 1数据倾斜的原因
@@ -488,11 +481,7 @@ on (a.ext_field7 = b.id)
 优化流程
 第一次优化
 考虑到pm_info表的id是bigint类型，trackinfo表的ext_field7是string类型，其关联时数据类型不一致，默认的hash操作会按bigint型的id进行分配，这样会导致所有string类型的ext_field7集中到一个reduce里面，因此，改为如下：
-[SQL] 纯文本查看 复制代码
-?
-1
-2
-3
+
 from trackinfo a
 left outer join pm_info b
 on (cast(a.ext_field7 as bigint) = b.id)
@@ -503,14 +492,7 @@ on (cast(a.ext_field7 as bigint) = b.id)
 
 考虑到trackinfo表的ext_field7字段缺失率很高（为空、字段长度为零、字段填充了非整数）情况，做进行左关联时空字段的关联操作实际上没有意义，因此，如果左表关联字段ext_field7为无效字段，则不需要关联，因此，改为如下：
 
-[Bash shell] 纯文本查看 复制代码
-?
-1
-2
-3
-4
-5
-6
+
 from trackinfo a
 left outer join pm_info b
 on (a.ext_field7 is not null
@@ -528,20 +510,6 @@ and a.ext_field7 = b.id)
 想了很久，第二次优化效果效果不理想的原因，其实是在左关联中，虽然设置了左表关联字段为空不去关联右表，但是这样做，左表中未关联的记录（ext_field7为空）将会全部聚集在一个reduce中进行处理，体现为reduce进度长时间处在99%。 
 换一种思路，解决办法的突破点就在于如何把左表的未关联记录的key尽可能打散，因此可以这么做：若左表关联字段无效（为空、字段长度为零、字段填充了非整数），则在关联前将左表关联字段设置为一个随机数，再去关联右表，这么做的目的是即使是左表的未关联记录，它的key也分布得十分均匀
 
-[SQL] 纯文本查看 复制代码
-?
-01
-02
-03
-04
-05
-06
-07
-08
-09
-10
-11
-12
 from trackinfo a
 left outer join pm_info b
 on (
@@ -559,3 +527,4 @@ on (
 第三次改动后，耗时从50分钟降为了1分钟32秒，效果显著！
 
 ```
+
