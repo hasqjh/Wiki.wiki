@@ -78,5 +78,69 @@ WHERE ranked_clicks.rank=1;
 第二种方法通过HIVE的开窗函数避免了两个大表的join，这样就能提高查询效率。
 其实还有很多其它的优化方式，例如LLAP，优化无止境。
 
+```
+
+## Hive
+
+1、Hive常用优化方法
+```
+1、join连接时的优化：当三个或多个以上的表进行join操作时，如果每个on使用相同的字段连接时只会产生一个mapreduce。
+2、join连接时的优化：当多个表进行查询时，从左到右表的大小顺序应该是从小到大。原因：hive在对每行记录操作时会把其他表先缓存起来，直到扫描最后的表进行计算
+3、在where字句中增加分区过滤器。
+4、当可以使用left semi join 语法时不要使用inner join，前者效率更高。原因：对于左表中指定的一条记录，一旦在右表中找到立即停止扫描。
+5、如果所有表中有一张表足够小，则可置于内存中，这样在和其他表进行连接的时候就能完成匹配，省略掉reduce过程。设置属性即可实现，set hive.auto.covert.join=true; 用户可以配置希望被优化的小表的大小 set hive.mapjoin.smalltable.size=2500000; 如果需要使用这两个配置可置入$HOME/.hiverc文件中。
+6、同一种数据的多种处理：从一个数据源产生的多个数据聚合，无需每次聚合都需要重新扫描一次。
+例如：insert overwrite table student select 　from employee; insert overwrite table person select from employee;
+可以优化成：from employee insert overwrite table student select insert overwrite table person select
+7、limit调优：limit语句通常是执行整个语句后返回部分结果。set hive.limit.optimize.enable=true;
+8、开启并发执行。某个job任务中可能包含众多的阶段，其中某些阶段没有依赖关系可以并发执行，开启并发执行后job任务可以更快的完成。设置属性：set hive.exec.parallel=true;
+9、hive提供的严格模式，禁止3种情况下的查询模式。
+a：当表为分区表时，where字句后没有分区字段和限制时，不允许执行。
+b：当使用order by语句时，必须使用limit字段，因为order by 只会产生一个reduce任务。
+c：限制笛卡尔积的查询。
+10、合理的设置map和reduce数量。
+11、jvm重用。可在hadoop的mapred-site.xml中设置jvm被重用的次数。
+
+2、参数优化：
+
+```
+set mapreduce.max.split.size = 128000000;
+set mapreduce.min.split.size = 100000000;
+set hive.input.format = org.apache.hadoop.hive.ql.io.CombineHiveInputFormat;
+
+set hive.merge.mapfiles = true;
+set hive.merge.size.per.task = 128000000;
+
+SET hive.exec.compress.output=true;
+SET mapreduce.map.output.compress.codec=org.apache.hadoop.io.compress.SnappyCodec;
+SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+SET mapred.output.compression.type=BLOCK;
+SET hive.auto.convert.join.noconditionaltask=true;
+SET hive.auto.convert.join.noconditionaltask.size=100000000;
+```
+3、hive merge小文件
+ 
+```
+当Hive输入由很多个小文件组成，由于每个小文件都会启动一个map任务，如果文件过小，以至于map任务启动和初始化的时间大于逻辑处理的时间，会造成资源浪费，甚至OOM。
+为此，当我们启动一个任务，发现输入数据量小但任务数量多时，需要注意在Map前端进行输入合并
+当然，在我们向一个表写数据时，也需要注意输出文件大小
+
+1. Map输入合并小文件
+对应参数：
+set mapred.max.split.size=256000000;  #每个Map最大输入大小
+set mapred.min.split.size.per.node=100000000; #一个节点上split的至少的大小 
+set mapred.min.split.size.per.rack=100000000; #一个交换机下split的至少的大小
+set hive.input.format=org.apache.Hadoop.hive.ql.io.CombineHiveInputFormat;  #执行Map前进行小文件合并
+
+在开启了org.apache.hadoop.hive.ql.io.CombineHiveInputFormat后，一个data node节点上多个小文件会进行合并，合并文件数由mapred.max.split.size限制的大小决定。
+mapred.min.split.size.per.node决定了多个data node上的文件是否需要合并~
+mapred.min.split.size.per.rack决定了多个交换机上的文件是否需要合并~
+
+
+2.输出合并
+set hive.merge.mapfiles = true #在Map-only的任务结束时合并小文件
+set hive.merge.mapredfiles = true #在Map-Reduce的任务结束时合并小文件
+set hive.merge.size.per.task = 256*1000*1000 #合并文件的大小
+set hive.merge.smallfiles.avgsize=16000000 #当输出文件的平均大小小于该值时，启动一个独立的map-reduce任务进行文件merge
 
 ```
