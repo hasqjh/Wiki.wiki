@@ -80,9 +80,10 @@ WHERE ranked_clicks.rank=1;
 
 ```
 
-## Hive
+## Hive 参数优化
 
 1、Hive常用优化方法
+
 ```
 1、join连接时的优化：当三个或多个以上的表进行join操作时，如果每个on使用相同的字段连接时只会产生一个mapreduce。
 2、join连接时的优化：当多个表进行查询时，从左到右表的大小顺序应该是从小到大。原因：hive在对每行记录操作时会把其他表先缓存起来，直到扫描最后的表进行计算
@@ -100,6 +101,7 @@ b：当使用order by语句时，必须使用limit字段，因为order by 只会
 c：限制笛卡尔积的查询。
 10、合理的设置map和reduce数量。
 11、jvm重用。可在hadoop的mapred-site.xml中设置jvm被重用的次数。
+```
 
 2、参数优化：
 
