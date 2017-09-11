@@ -1,4 +1,4 @@
-# Kylin　Error
+# Kylin Error
 
 ## 1、Kylin 和 cdh 版本对应问题
 
@@ -40,7 +40,7 @@ before:
 ```
 $KYLIN_HOME/bin/kylin. sh storage cleanup [--delete true]
 ```
-1.6：
+kylin 1.6：
 ```
 显示要被删除的详细信息列表
 hbase org.apache.hadoop.util.RunJar ${KYLIN_HOME}/lib/kylin-job-1.6.0.jar org.apache.kylin.storage.hbase.util.StorageCleanupJob --delete false
