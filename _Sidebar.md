@@ -28,6 +28,6 @@
     * [Spark_Basic](https://github.com/hasqjh/wiki/wiki/Spark_Basic)
     * [Spark_Error](https://github.com/hasqjh/wiki/wiki/Spark_Error)
     * [Spark_Raise](https://github.com/hasqjh/wiki/wiki/Spark_Raise)
-       * [Basic_Raise](https://github.com/hasqjh/wiki/wiki/Spark_Raise/Basic_Raise)
-       * [Senior_Raise](https://github.com/hasqjh/wiki/wiki/Spark_Raise/Senior_Raise)
+       * [Basic_Raise](https://github.com/hasqjh/wiki/wiki/Spark_Basic_Raise)
+       * [Senior_Raise](https://github.com/hasqjh/wiki/wiki/Spark_Senior_Raise)
     * [API](https://github.com/hasqjh/wiki/wiki/Spark_API)
