@@ -423,7 +423,7 @@ bypass运行机制下图说明了bypass SortShuffleManager的原理。bypass运�
 而该机制与普通SortShuffleManager运行机制的不同在于：第一，磁盘写机制不同；第二，不会进行排序。也就是说，启用该机制的最大好处在于，shuffle write过程中，不需要进行数据的排序操作，也就节省掉了这部分的性能开销。
 ```
 
-- shuffle相关参数调优
+## shuffle相关参数调优
 ```
 以下是Shffule过程中的一些主要参数，这里详细讲解了各个参数的功能、默认值以及基于实践经验给出的调优建议。
 ```
