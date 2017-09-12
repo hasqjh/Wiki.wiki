@@ -23,3 +23,9 @@
     * [Kylin_Error](https://github.com/hasqjh/wiki/wiki/Kylin_Error)
     * [Kylin_Raise](https://github.com/hasqjh/wiki/wiki/Kylin_Raise)
     * [API](https://github.com/hasqjh/wiki/wiki/Kylin_API)
+
+* [Spark](https://github.com/hasqjh/wiki/wiki/Spark_Basic)
+    * [Spark_Basic](https://github.com/hasqjh/wiki/wiki/Spark_Basic)
+    * [Spark_Error](https://github.com/hasqjh/wiki/wiki/Spark_Error)
+    * [Spark_Raise](https://github.com/hasqjh/wiki/wiki/Spark_Raise)
+    * [API](https://github.com/hasqjh/wiki/wiki/Spark_API)
