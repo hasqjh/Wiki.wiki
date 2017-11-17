@@ -44,3 +44,351 @@ Kylin使用之创建Cube和高级设置
 7、部署层面，可以通过Nginx在前端做负载均衡，后端启动多个Query Server接收查询请求处理。
 
 ```
+
+
+
+
+
+```
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1、Kylin_job_conf.xml配置：
+
+<configuration>
+
+<property>
+<name>mapreduce.job.split.metainfo.maxsize</name>
+<value>-1</value>
+<description>The maximum permissible size of the split metainfo file.
+The JobTracker won't attempt to read split metainfo files bigger than
+the configured value. No limits if set to -1.
+</description>
+</property>
+
+<property>
+<name>mapred.compress.map.output</name>
+<value>true</value>
+<description>Compress map outputs</description>
+</property>
+
+<property>
+<name>mapred.map.output.compression.codec</name>
+<value>org.apache.hadoop.io.compress.SnappyCodec</value>
+<description>The compression codec to use for map outputs
+</description>
+</property>
+
+<property>
+<name>mapred.output.compress</name>
+<value>true</value>
+<description>Compress the output of a MapReduce job</description>
+</property>
+
+<property>
+<name>mapred.output.compression.codec</name>
+<value>org.apache.hadoop.io.compress.SnappyCodec</value>
+<description>The compression codec to use for job outputs
+</description>
+</property>
+
+<property>
+<name>mapred.output.compression.type</name>
+<value>BLOCK</value>
+<description>The compression type to use for job outputs</description>
+</property>
+
+
+<property>
+<name>mapreduce.job.max.split.locations</name>
+<value>2000</value>
+<description>No description</description>
+</property>
+
+<property>
+<name>dfs.replication</name>
+<value>2</value>
+<description>Block replication</description>
+</property>
+
+<property>
+<name>mapred.task.timeout</name>
+<value>3600000</value>
+<description>Set task timeout to 1 hour</description>
+</property>
+
+<property>
+<name>mapreduce.reduce.java.opts</name>
+<value>-Djava.net.preferIPv4Stack=true -Xmx2000000000</value>
+</property>
+<property>
+<name>mapreduce.reduce.memory.mb</name>
+<value>3096</value>
+</property>
+
+<property>
+<name>mapreduce.reduce.shuffle.input.buffer.percent</name>
+<value>0.1</value>
+</property>
+
+<property>
+<name>mapreduce.reduce.shuffle.parallelcopies</name>
+<value>7</value>
+</property>
+
+</configuration>
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+2、Kylin_hive_conf.xml配置：
+
+<configuration>
+<property>
+<name>dfs.replication</name>
+<value>2</value>
+<description>Block replication</description>
+</property>
+
+<property>
+<name>hive.exec.compress.output</name>
+<value>true</value>
+<description>enable compress</description>
+</property>
+
+<property>
+<name>hive.auto.convert.join.noconditionaltask</name>
+<value>true</value>
+<description>enable map-side join</description>
+</property>
+
+<property>
+<name>hive.auto.convert.join.noconditionaltask.size</name>
+<value>100000000</value>
+<description>enable map-side join</description>
+</property>
+
+<property>
+<name>mapreduce.map.output.compress.codec</name>
+<value>org.apache.hadoop.io.compress.SnappyCodec</value>
+<description></description>
+</property>
+<property>
+<name>mapreduce.output.fileoutputformat.compress.codec</name>
+<value>org.apache.hadoop.io.compress.SnappyCodec</value>
+<description></description>
+</property>
+
+<property>
+<name>mapred.output.compression.type</name>
+<value>BLOCK</value>
+<description>The compression type to use for job outputs</description>
+</property>
+
+<property>
+<name>mapreduce.job.split.metainfo.maxsize</name>
+<value>-1</value>
+<description>The maximum permissible size of the split metainfo file.
+The JobTracker won't attempt to read split metainfo files bigger than
+the configured value. No limits if set to -1.
+</description>
+</property>
+</configuration>
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+3、Kylin.properties配置：
+
+# kylin server's mode
+kylin.server.mode=all
+
+# optional information for the owner of kylin platform, it can be your team's email
+# currently it will be attached to each kylin's htable attribute
+kylin.owner=daming.sun@yoyi.com.cn
+
+# List of web servers in use, this enables one web server instance to sync up with other servers.
+kylin.rest.servers=r2s10.data.yoyi:7070,api2.data.yoyi:7070,api1.data.yoyi:7070
+
+# The metadata store in hbase
+kylin.metadata.url=kylin_metadata@hbase
+
+# The storage for final cube file in hbase
+kylin.storage.url=hbase
+
+# Temp folder in hdfs, make sure user has the right access to the hdfs directory
+kylin.hdfs.working.dir=/user/ads/kylin2
+
+# HBase Cluster FileSystem, which serving hbase, format as hdfs://hbase-cluster:8020
+# leave empty if hbase running on same cluster with hive and mapreduce
+kylin.hbase.cluster.fs=hdfs://r2s6.data.yoyi:8020
+
+kylin.job.mapreduce.default.reduce.input.mb=500
+
+# max job retry on error, default 0: no retry
+kylin.job.retry=0
+
+# If true, job engine will not assume that hadoop CLI reside on the same server as it self
+# you will have to specify kylin.job.remote.cli.hostname, kylin.job.remote.cli.username and kylin.job.remote.cli.password
+# It should not be set to "true" unless you're NOT running Kylin.sh on a hadoop client machine
+# (Thus kylin instance has to ssh to another real hadoop client machine to execute hbase,hive,hadoop commands)
+kylin.job.run.as.remote.cmd=false
+
+# Only necessary when kylin.job.run.as.remote.cmd=true
+kylin.job.remote.cli.hostname=
+
+# Only necessary when kylin.job.run.as.remote.cmd=true
+kylin.job.remote.cli.username=
+
+# Only necessary when kylin.job.run.as.remote.cmd=true
+kylin.job.remote.cli.password=
+
+# Used by test cases to prepare synthetic data for sample cube
+kylin.job.remote.cli.working.dir=/user/ads/tmp/kylin2
+
+# Max count of concurrent jobs running
+kylin.job.concurrent.max.limit=10
+
+# Time interval to check hadoop job status
+kylin.job.yarn.app.rest.check.interval.seconds=10
+
+# Hive database name for putting the intermediate flat tables
+kylin.job.hive.database.for.intermediatetable=tmp
+
+#default compression codec for htable,snappy,lzo,gzip,lz4
+kylin.hbase.default.compression.codec=snappy
+
+#the percentage of the sampling, default 100%
+kylin.job.cubing.inmem.sampling.percent=100
+
+# The cut size for hbase region, in GB.
+kylin.hbase.region.cut=5
+
+# The hfile size of GB, smaller hfile leading to the converting hfile MR has more reducers and be faster
+# set 0 to disable this optimization
+kylin.hbase.hfile.size.gb=2
+
+# Enable/disable ACL check for cube query
+kylin.query.security.enabled=false
+
+# whether get job status from resource manager with kerberos authentication
+kylin.job.status.with.kerberos=false
+
+
+## kylin security configurations
+
+# spring security profile, options: testing, ldap, saml
+# with "testing" profile, user can use pre-defined name/pwd like KYLIN/ADMIN to login
+kylin.security.profile=testing
+
+# default roles and admin roles in LDAP, for ldap and saml
+acl.defaultRole=ROLE_ANALYST,ROLE_MODELER
+acl.adminRole=ROLE_ADMIN
+
+#LDAP authentication configuration
+ldap.server=ldap://ldap_server:389
+ldap.username=
+ldap.password=
+
+#LDAP user account directory;
+ldap.user.searchBase=
+ldap.user.searchPattern=
+ldap.user.groupSearchBase=
+
+#LDAP service account directory
+ldap.service.searchBase=
+ldap.service.searchPattern=
+ldap.service.groupSearchBase=
+
+#SAML configurations for SSO
+# SAML IDP metadata file location
+saml.metadata.file=classpath:sso_metadata.xml
+saml.metadata.entityBaseURL=https://hostname/kylin
+saml.context.scheme=https
+saml.context.serverName=hostname
+saml.context.serverPort=443
+saml.context.contextPath=/kylin
+
+
+ganglia.group=
+ganglia.port=8664
+
+## Config for mail service
+
+# If true, will send email notification;
+mail.enabled=false
+mail.host=
+mail.username=
+mail.password=
+mail.sender=
+
+###########################config info for web#######################
+
+#help info ,format{name|displayName|link} ,optional
+kylin.web.help.length=4
+kylin.web.help.0=start|Getting Started|
+kylin.web.help.1=odbc|ODBC Driver|
+kylin.web.help.2=tableau|Tableau Guide|
+kylin.web.help.3=onboard|Cube Design Tutorial|
+
+#guide user how to build streaming cube
+kylin.web.streaming.guide=http://kylin.apache.org/
+
+#hadoop url link ,optional
+kylin.web.hadoop=
+#job diagnostic url link ,optional
+kylin.web.diagnostic=
+#contact mail on web page ,optional
+kylin.web.contact_mail=
+
+###########################config info for front#######################
+
+#env DEV|QA|PROD
+deploy.env=PROD
+
+###########################deprecated configs#######################
+kylin.sandbox=true
+kylin.web.hive.limit=20
+# The cut size for hbase region,
+#in GB.
+# E.g, for cube whose capacity be marked as "SMALL", split region per 5GB by default
+kylin.hbase.region.cut.small=5
+kylin.hbase.region.cut.medium=10
+kylin.hbase.region.cut.large=50
+
+```
+
+```
+JVM:
+推荐配置二：
+配置一：
+#export KYLIN_JVM_SETTINGS="
+-Xmx36000M
+-Xms36000M
+-Xmn3000M
+-XX:PermSize=3000M
+-XX:MaxPermSize=3000M
+-Xss256K
+-XX:+DisableExplicitGC
+-XX:SurvivorRatio=1
+-XX:+UseConcMarkSweepGC
+-XX:+UseParNewGC
+-XX:+CMSParallelRemarkEnabled
+-XX:+UseCMSCompactAtFullCollection
+-XX:CMSFullGCsBeforeCompaction=0
+-XX:+CMSClassUnloadingEnabled
+-XX:LargePageSizeInBytes=1280M
+-XX:+UseFastAccessorMethods
+-XX:+UseCMSInitiatingOccupancyOnly
+-XX:CMSInitiatingOccupancyFraction=70
+-XX:SoftRefLRUPolicyMSPerMB=0
+-XX:+PrintClassHistogram
+-XX:+PrintGCDetails
+-XX:+PrintGCTimeStamps
+-XX:+PrintHeapAtGC
+-Xloggc:$KYLIN_HOME/logs/kylin.gc.$$
+"
+配置二：
+#export KYLIN_JVM_SETTINGS="-Xms48000M -Xmx48000M -Xmn4000M -XX:PermSize=4000M -Xss256K -XX:MaxPermSize=4000M -XX:SurvivorRatio=65536 -XX:MaxTenuringThreshold=0 -Xnoclassgc -XX:+DisableExplicitGC -XX:+UseParNewGC -XX:+UseConcMarkSweepGC -XX:+UseCMSCompactAtFullCollection -XX:CMSFullGCsBeforeCompaction=0 -XX:+CMSClassUnloadingEnabled -XX:-CMSParallelRemarkEnabled -XX:CMSInitiatingOccupancyFraction=90 -XX:SoftRefLRUPolicyMSPerMB=0 -XX:+PrintClassHistogram -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:+PrintHeapAtGC -Xloggc:$KYLIN_HOME/logs/kylin.gc.$$ -XX:GCLogFileSize=256M"
+```
+
