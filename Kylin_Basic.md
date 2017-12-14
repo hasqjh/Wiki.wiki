@@ -73,7 +73,7 @@ jar -xvfkylin.war
 修改<scr:user name标签，可添加一行用户，也可删除用户，可以修改其密码。
 其密码使用sping加密。
 加密方法为：
-
+```
 org.springframework.security.crypto.password.PasswordEncoder encoder
         = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
 try {
@@ -87,17 +87,18 @@ try {
     System.out.println("请输入要加密的内容");
 } finally {
 }
-
+```
 需 要添加Jar包pom依赖：
-
+```
 <dependency>
     <groupId>org.springframework.security</groupId>
     <artifactId>spring-security-core</artifactId>
     <version>4.0.0.RELEASE</version>
 </dependency>
-
+```
 
 kylinSecurity.xml文件修改后：
+```
 <beans profile="testing">
 <!-- user auth -->
 <bean id="passwordEncoder" class="org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder" />
@@ -109,7 +110,7 @@ kylinSecurity.xml文件修改后：
 <scr:user name="ADMIN" password="$2a$10$SaJwSk4FTZDFD5KqpX7Wbem8vd3/O473ZewW5Fo.Vw/7lHTSBzQwi" authorities="ROLE_MODELER, ROLE_ANALYST, ROLE_ADMIN" />
 </scr:user-service>
 <scr:password-encoder>
-
+```
 2、打包
 把当前目录下的所有文件打包成kylin.war
 jar -cvf kylin.war ./
