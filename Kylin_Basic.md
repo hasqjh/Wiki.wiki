@@ -61,6 +61,65 @@ $KYLIN_HOME/bin/sample.sh
 $KYLIN_HOME/bin/kylin.sh stop
 $KYLIN_HOME/bin/kylin.sh start
 ```
+## kylin 修改密码
+1、修改kylinSecurity.xml文件
+
+解压kylin.war
+
+jar -xvfkylin.war
+
+解压到当前目录
+
+修改<scr:user name标签，可添加一行用户，也可删除用户，可以修改其密码。
+其密码使用sping加密。
+加密方法为：
+
+org.springframework.security.crypto.password.PasswordEncoder encoder
+        = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+try {
+    String ycode = "KylinY";
+    String encodedPassword = encoder.encode(ycode);
+    System.out.println("原始密码:");
+    System.out.println(ycode);
+    System.out.println("加密后:");
+    System.out.println(encodedPassword);
+} catch (Exception e) {
+    System.out.println("请输入要加密的内容");
+} finally {
+}
+
+需 要添加Jar包pom依赖：
+
+<dependency>
+    <groupId>org.springframework.security</groupId>
+    <artifactId>spring-security-core</artifactId>
+    <version>4.0.0.RELEASE</version>
+</dependency>
+
+
+kylinSecurity.xml文件修改后：
+<beans profile="testing">
+<!-- user auth -->
+<bean id="passwordEncoder" class="org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder" />
+<scr:authentication-manager alias="testingAuthenticationManager">
+<scr:authentication-provider>
+<scr:user-service>
+<scr:user name="MODELER" password="$2a$10$Le5ernTeGNIARwMJsY0WaOLioNQdb0QD11DwjeyNqqNRp5NaDo2FG" authorities="ROLE_MODELER" />
+<scr:user name="ANALYST" password="$2a$10$s4INO3XHjPP5Vm2xH027Ce9QeXWdrfq5pvzuGr9z/lQmHqi0rsbNi" authorities="ROLE_ANALYST" />
+<scr:user name="ADMIN" password="$2a$10$SaJwSk4FTZDFD5KqpX7Wbem8vd3/O473ZewW5Fo.Vw/7lHTSBzQwi" authorities="ROLE_MODELER, ROLE_ANALYST, ROLE_ADMIN" />
+</scr:user-service>
+<scr:password-encoder>
+
+2、打包
+把当前目录下的所有文件打包成kylin.war
+jar -cvf kylin.war ./
+
+-c   创建war包
+-v   显示过程信息
+-f    
+-M
+-0   这个是阿拉伯数字，只打包不压缩的意思
+
 
 
 ## Kylin Basic
