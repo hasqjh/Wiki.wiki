@@ -134,7 +134,10 @@ the configured value. No limits if set to -1.
 <name>mapreduce.reduce.shuffle.parallelcopies</name>
 <value>7</value>
 </property>
-
+<property>
+        <name>mapreduce.job.queuename</name>
+        <value>root.kylin</value>
+</property>
 </configuration>
 
 
