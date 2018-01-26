@@ -269,3 +269,58 @@ Kylin Cube 优化工具：Kybot
 https://kybot.io/#/kybot/
 
 ```
+
+
+```
+====== Apache Kylin部署 ======
+此次配置为读写分离，分别使用了三台机器，一台写 build , 两台读 query ，两台query机器做负载
+
+^ 机器 ^描述 ^用户名^密码^
+|gw1.data.yoyi|负责kylin的build| Admin|KYLIN| 
+|10.0.3.98|负责kylin的query|ANALYST|ANALYST|
+|10.0.3.95|负责kylin的query|ANALYST|ANALYST|
+
+
+==== 配置流程 ====
+=== 1、Hbase和yarn分离 ===
+   搭建新的hbase集群，分离计算平台
+=== 2、下载Kylin安装包 ===
+   下载kylin 安装包 apache-kylin-1.6.0-cdh5.7-bin.tar.gz,并解压
+=== 3、拷贝配置文件 ===
+   拷贝分离的hbase集群的hbase-site.xml至$KYLIN_HOME下的conf目录下
+=== 4、配置kylin.properties ===
+配置$KYLIN_HOME/conf/kylin.properties
+   修改 kylin.hbase.cluster.fs=hdfs://nms1.data.yoyi:8020（hbase集群的hdfs地址），
+   修改kylin.hdfs.working.dir=/user/ads/kylin
+   kylin.hbase.default.compression.codec=snappy,kylin.owner=ads@data.yoyi
+   kylin.hbase.region.cut.small=5
+   kylin.hbase.region.cut.medium=10
+   kylin.hbase.region.cut.large=50
+   kylin.rest.servers=gw1.data.yoyi,api1.data.yoyi:7070,api2.data.yoyi:7070
+=== 5、配置GC ===
+此配置目的在于减缓tomcat的压力，根据线上历史出现问题故障，发现每次大的查询都会利用协处理器在endpoint端做计算，导致tomcat压力过大，所以采用如下配置。
+
+vim $KYLIN_HOME/bin/setenv.sh
+   export KYLIN_JVM_SETTINGS="-Xms48000M -Xmx48000M -Xmn3000M -XX:PermSize=3000M -Xss256K -XX:MaxPermSize=3000M -XX:SurvivorRatio=65536 -XX:MaxTenuringThreshold=0 -Xnoclassgc -XX:+DisableExplicitGC -XX:+UseParNewGC -XX:+UseConcMarkSweepGC -XX:+UseCMSCompactAtFullCollection -XX:CMSFullGCsBeforeCompaction=0 -XX:+CMSClassUnloadingEnabled -XX:-CMSParallelRemarkEnabled -XX:CMSInitiatingOccupancyFraction=90 -XX:SoftRefLRUPolicyMSPerMB=0 -XX:+PrintClassHistogram -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:+PrintHeapAtGC -Xloggc:$KYLIN_HOME/logs/kylin.gc.$$ -XX:GCLogFileSize=256M"
+<note important>此配置的参数主要意思为：（机器为64Gm内存）调大堆和永久代的大小，每个线程的堆栈大小。禁用类垃圾回收,禁止System.gc(),对年轻代采用多线程并行回收，老年代到达90%时候进行并发地垃圾清理（默认的是单线程的收集，会造成stoptheword）
+</note>
+==== 6、拷贝配置====
+拷贝配置文件$KYLIN_HOME至两台query服务器
+
+==== 7、完成  ====
+启动所有节点的kylin即可，另两台query服务器做了密码屏蔽，暂不介绍。
+  $KYLIN_HOME/bin/kylin.sh start
+==== meta 恢复====
+拷贝线上meta数据（ 此次安装拷贝meta_2017_12_13_01_00_04），恢复meta
+    $KYLIN_HOME/bin/metastore.sh restore meta_backups/meta_2017_12_13_01_00_04
+ <note important>如果是第二次恢复meta，则需要 重置meta信息，执行 bin/metastore.sh reset</note>
+
+==== 存储器清理 ====
+清理Kylin的中间存储数据(HDFS & HBase Tables)
+   ${KYLIN_HOME}/bin/kylin.sh org.apache.kylin.storage.hbase.util.StorageCleanupJob --delete false 
+根据上面的输出结果，挑选一两个资源看看是否是不再需要的。接着，在上面的命令基础上添加“–delete true”选项，开始执行清理操作，命令执行完成后，中间的HDFS文和盒HTables表就被删除了。
+
+==== 定时备份meta信息 ====
+
+
+```
