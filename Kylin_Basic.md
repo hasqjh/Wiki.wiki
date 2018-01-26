@@ -276,10 +276,7 @@ https://kybot.io/#/kybot/
 此次配置为读写分离，分别使用了三台机器，一台写 build , 两台读 query ，两台query机器做负载
 
 ^ 机器 ^描述 ^用户名^密码^
-|gw1.data.yoyi|负责kylin的build| Admin|KYLIN| 
-|10.0.3.98|负责kylin的query|ANALYST|ANALYST|
-|10.0.3.95|负责kylin的query|ANALYST|ANALYST|
-
+|||||
 
 ==== 配置流程 ====
 === 1、Hbase和yarn分离 ===
