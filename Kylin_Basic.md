@@ -302,7 +302,7 @@ vim $KYLIN_HOME/bin/setenv.sh
 <note important>此配置的参数主要意思为：（机器为64Gm内存）调大堆和永久代的大小，每个线程的堆栈大小。禁用类垃圾回收,禁止System.gc(),对年轻代采用多线程并行回收，老年代到达90%时候进行并发地垃圾清理（默认的是单线程的收集，会造成stoptheword）
 </note>
 ==== 6、拷贝配置====
-拷贝配置文件$KYLIN_HOME至两台query服务器
+拷贝配置文件$KYLIN_HOME至两台query服务器，设置两台query服务器的kylin.server.mode=query
 
 ==== 7、完成  ====
 启动所有节点的kylin即可，另两台query服务器做了密码屏蔽，暂不介绍。
