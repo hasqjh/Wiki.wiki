@@ -307,6 +307,10 @@ vim $KYLIN_HOME/bin/setenv.sh
 ==== 7、完成  ====
 启动所有节点的kylin即可，另两台query服务器做了密码屏蔽，暂不介绍。
   $KYLIN_HOME/bin/kylin.sh start
+
+==== 8、查询负载配置 ====
+把另外两台做query的机器做查询负载，降低单台机器的请求次数
+
 ==== meta 恢复====
 拷贝线上meta数据（ 此次安装拷贝meta_2017_12_13_01_00_04），恢复meta
     $KYLIN_HOME/bin/metastore.sh restore meta_backups/meta_2017_12_13_01_00_04
